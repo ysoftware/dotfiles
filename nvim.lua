@@ -143,6 +143,32 @@ do -- basic settings ------------------------------------------------
 
 end -- basic settings
 
+do -- tree sitter custom settings -----------------------------------
+
+    -- highlight markdown links as underdotted
+    local lines = {}
+    for _, path in ipairs(vim.treesitter.query.get_files("markdown_inline", "highlights")) do
+        vim.list_extend(lines, vim.fn.readfile(path))
+    end
+    table.insert(lines, "(inline_link [(link_text) (link_destination)] @markup.link.dotted)")
+    vim.treesitter.query.set("markdown_inline", "highlights", table.concat(lines, "\n"))
+    local link_groups = {
+        ["@markup.link.markdown_inline"] = false,
+        ["@markup.link.label.markdown_inline"] = false,
+        ["@markup.link.url.markdown_inline"] = false,
+        ["@markup.link.dotted.markdown_inline"] = true,
+    }
+    local function apply_markdown_link_highlights()
+        local foreground = vim.api.nvim_get_hl(0, { name = "Underlined", link = false }).fg
+        for name, underdotted in pairs(link_groups) do
+            vim.api.nvim_set_hl(0, name, { fg = foreground, underdotted = underdotted })
+        end
+    end
+    vim.api.nvim_create_autocmd("ColorScheme", { callback = apply_markdown_link_highlights })
+    apply_markdown_link_highlights()
+
+end -- tree sitter
+
 do -- basic mapping -------------------------------------------------
 
     -- Search&Replace in the file
