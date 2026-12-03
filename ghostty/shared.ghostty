@@ -31,3 +31,7 @@ keybind = alt+delete=esc:d
 
 keybind = ctrl+shift+arrow_left=move_tab:-1
 keybind = ctrl+shift+arrow_right=move_tab:1
+
+# Release ctrl+shift+arrow up/down
+keybind = ctrl+shift+arrow_up=unbind
+keybind = ctrl+shift+arrow_down=unbind
