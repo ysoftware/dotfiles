@@ -134,6 +134,12 @@ do -- basic settings ------------------------------------------------
     vim.opt.expandtab = true
     vim.opt.showmode = false
 
+    -- Work project specifies tab width as 2
+    vim.api.nvim_create_autocmd('BufWinEnter', {
+        pattern = vim.fn.expand('~/Documents/Check24/mftravel-mono') .. '/*',
+        command = 'setlocal tabstop=2 shiftwidth=2 softtabstop=2',
+    })
+
     -- Don't search in folded code
     vim.opt.fdo:remove("search")
     vim.opt.fdo:remove("jump")
