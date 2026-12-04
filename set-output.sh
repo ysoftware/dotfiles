@@ -1,10 +1,27 @@
 #!/bin/bash
 set +xe
 
-# call xrandr to see these variables or just guess them
-PRIMARY="DP-5"
-SECONDARY="HDMI-5"
-TV="HDMI-4"
+find_monitor() {
+    local display_name=$1
+    gnome-monitor-config list | awk -v wanted="$display_name" '
+        /^Monitor \[/ {
+            connector = $3
+        }
+        /display-name:/ && index($0, wanted) {
+            gsub(/\]/, "", connector)
+            print connector
+            found = 1
+            exit
+        }
+        END {
+            if (!found) exit 1
+        }
+    '
+}
+
+PRIMARY=$(find_monitor 'Dell Inc. 24"') || exit 1
+SECONDARY=$(find_monitor 'Dell Inc. 32"') || exit 1
+TV=$(find_monitor 'Samsung Electric Company 64"') || exit 1
 
 switch_audio_output() {
     sleep 1
