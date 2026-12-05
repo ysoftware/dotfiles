@@ -868,6 +868,8 @@ if vim.g.neovide then -- neovide ------------------------------------
 end -- neovide
 
 do -- setup lsp servers ------------------------------------------------
+    vim.lsp.set_log_level("off") -- set log level off, so log files don't pile up
+
     vim.lsp.config('*', {
         flags = { debounce_text_changes = 1000 },
         capabilities = require('cmp_nvim_lsp').default_capabilities(vim.lsp.protocol.make_client_capabilities()),
