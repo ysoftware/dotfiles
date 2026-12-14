@@ -316,7 +316,7 @@ do -- basic mapping -------------------------------------------------
     vim.keymap.set('n', '<leader>g', ':vertical:G<CR>')
 
     -- LSP
-    vim.keymap.set('n', '<leader>l', '<cmd>ccl<CR>', { silent = true })
+    vim.keymap.set('n', '<leader>l', ':ccl<CR>:call bufferline#refresh()<CR>', { silent = true })
     vim.keymap.set('n', '<leader>e', function() vim.diagnostic.setqflist({ severity = vim.diagnostic.severity.ERROR }) vim.cmd('copen') end, { silent = true })
     vim.keymap.set('n', '<leader>E', function() vim.diagnostic.setqflist() vim.cmd('copen') end, { silent = true })
     vim.keymap.set('n', '<leader>h', vim.lsp.buf.hover, { silent = true })
