@@ -759,7 +759,24 @@ vim.api.nvim_create_autocmd('FileType', {
             local col = vim.fn.col('.')
             for start_col, target, end_col in line:gmatch('()%[[^%]]+%]%(([^%)]+)%)()') do
                 if col >= start_col and col <= end_col then
-                    vim.cmd('edit ' .. vim.fn.fnameescape(vim.fn.expand('%:p:h') .. '/' .. target))
+                    local path, fragment = target:match('^([^#]*)#(.*)$')
+                    path = path or target
+                    if path ~= '' then
+                        vim.cmd('edit ' .. vim.fn.fnameescape(vim.fn.expand('%:p:h') .. '/' .. path))
+                    end
+
+                    if fragment and fragment ~= '' then
+                        local title = vim.fn.escape(vim.uri_decode(fragment), '\\'):gsub('-', [[\m[- ]\V]])
+                        local pattern = [[\m\c^#\+\s\+\V]] .. title .. [[\m$]]
+                        local index = vim.fn.match(vim.api.nvim_buf_get_lines(0, 0, -1, false), pattern)
+                        if index >= 0 then
+                            if path == '' then
+                                vim.cmd("normal! m'")
+                            end
+                            vim.api.nvim_win_set_cursor(0, { index + 1, 0 })
+                            vim.cmd('normal! zv')
+                        end
+                    end
                     return
                 end
             end
