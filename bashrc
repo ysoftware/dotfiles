@@ -55,3 +55,8 @@ alias disks="df -h"
 
 # shut up clangd
 export CLANGD_FLAGS="--clang-tidy=false"
+
+# actually reset things on cl
+cl() {
+    printf '\033[H\033[2J\033[3J'
+}
