@@ -1,3 +1,5 @@
+config-file = platform.ghostty
+
 theme = light:yaroscheme-light,dark:yaroscheme-dark
 
 window-width = 120

@@ -52,23 +52,36 @@ else
     echo "${UP_TO_DATE_MSG}${BASHRC_OUT}"
 fi
 
-# symlink Ghostty config directory (includes themes)
-GHOSTTY_IN="$DIR/ghostty"
-GHOSTTY_OUT="${XDG_CONFIG_HOME:-$HOME/.config}/ghostty"
-GHOSTTY_PLATFORM=macos
-if [ "$(uname -s)" != Darwin ]; then
-    GHOSTTY_PLATFORM=linux
+# symlink ghostty config
+GHOSTTY_IN="$DIR/ghostty/config.ghostty"
+GHOSTTY_OUT="$HOME/.config/ghostty/config.ghostty"
+mkdir -p "$HOME/.config/ghostty"
+if [ ! -e "$GHOSTTY_OUT" ]; then
+    ln -sn "$GHOSTTY_IN" "$GHOSTTY_OUT" && echo "$GHOSTTY_IN -> $GHOSTTY_OUT"
+else
+    echo "${UP_TO_DATE_MSG}${GHOSTTY_OUT}"
 fi
 
-if [ ! -L "$GHOSTTY_OUT" ] && mkdir -p "$GHOSTTY_OUT"; then
-    for GHOSTTY_SOURCE in "$GHOSTTY_IN/$GHOSTTY_PLATFORM/config.ghostty" "$GHOSTTY_IN/shared.ghostty" "$GHOSTTY_IN/themes"; do
-        GHOSTTY_DEST="$GHOSTTY_OUT/${GHOSTTY_SOURCE##*/}"
-        if [ -e "$GHOSTTY_DEST" ] || [ -L "$GHOSTTY_DEST" ]; then
-            echo "${UP_TO_DATE_MSG}${GHOSTTY_DEST}"
-        else
-            ln -s "$GHOSTTY_SOURCE" "$GHOSTTY_DEST" && echo "$GHOSTTY_SOURCE -> $GHOSTTY_DEST"
-        fi
-    done
+# symlink ghostty platform config
+GHOSTTY_PLATFORM=linux
+if [ "$(uname -s)" == Darwin ]; then
+    GHOSTTY_PLATFORM=macos
+fi
+GHOSTTY_PLATFORM_IN="$DIR/ghostty/platform-$GHOSTTY_PLATFORM.ghostty"
+GHOSTTY_PLATFORM_OUT="$HOME/.config/ghostty/platform.ghostty"
+if [ ! -e "$GHOSTTY_PLATFORM_OUT" ]; then
+    ln -sn "$GHOSTTY_PLATFORM_IN" "$GHOSTTY_PLATFORM_OUT" && echo "$GHOSTTY_PLATFORM_IN -> $GHOSTTY_PLATFORM_OUT"
+else
+    echo "${UP_TO_DATE_MSG}${GHOSTTY_PLATFORM_OUT}"
+fi
+
+# symlink ghostty themes
+GHOSTTY_THEMES_IN="$DIR/ghostty/themes"
+GHOSTTY_THEMES_OUT="$HOME/.config/ghostty/themes"
+if [ ! -e "$GHOSTTY_THEMES_OUT" ]; then
+    ln -sn "$GHOSTTY_THEMES_IN" "$GHOSTTY_THEMES_OUT" && echo "$GHOSTTY_THEMES_IN -> $GHOSTTY_THEMES_OUT"
+else
+    echo "${UP_TO_DATE_MSG}${GHOSTTY_THEMES_OUT}"
 fi
 
 # symlink palette (on GNOME)
