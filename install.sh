@@ -55,33 +55,20 @@ fi
 # symlink Ghostty config directory (includes themes)
 GHOSTTY_IN="$DIR/ghostty"
 GHOSTTY_OUT="${XDG_CONFIG_HOME:-$HOME/.config}/ghostty"
-GHOSTTY_TARGET="$GHOSTTY_IN"
+GHOSTTY_PLATFORM=macos
 if [ "$(uname -s)" != Darwin ]; then
-    GHOSTTY_TARGET="$GHOSTTY_IN/linux"
+    GHOSTTY_PLATFORM=linux
 fi
 
-if [ -L "$GHOSTTY_OUT" ] && [ "$(readlink "$GHOSTTY_OUT")" = "$GHOSTTY_TARGET" ]; then
-    echo "${UP_TO_DATE_MSG}${GHOSTTY_OUT}"
-elif [ -L "$GHOSTTY_OUT" ] &&
-    { [ "$(readlink "$GHOSTTY_OUT")" = "$GHOSTTY_IN" ] ||
-      [ "$(readlink "$GHOSTTY_OUT")" = "$GHOSTTY_IN/linux" ]; }; then
-    ln -sfn "$GHOSTTY_TARGET" "$GHOSTTY_OUT" && echo "$GHOSTTY_TARGET -> $GHOSTTY_OUT"
-elif [ "$GHOSTTY_TARGET" = "$GHOSTTY_IN/linux" ] &&
-    [ -d "$GHOSTTY_OUT" ] && [ ! -L "$GHOSTTY_OUT" ] &&
-    cmp -s "$GHOSTTY_TARGET/config.ghostty" "$GHOSTTY_OUT/config.ghostty"; then
-    # A copied Linux config still needs its shared settings and theme files.
-    if mkdir -p "$GHOSTTY_OUT/themes"; then
-        for GHOSTTY_FILE in shared.ghostty themes/yaroscheme-light themes/yaroscheme-dark; do
-            if [ ! -e "$GHOSTTY_OUT/$GHOSTTY_FILE" ] && [ ! -L "$GHOSTTY_OUT/$GHOSTTY_FILE" ]; then
-                ln -s "$GHOSTTY_IN/$GHOSTTY_FILE" "$GHOSTTY_OUT/$GHOSTTY_FILE" &&
-                    echo "$GHOSTTY_IN/$GHOSTTY_FILE -> $GHOSTTY_OUT/$GHOSTTY_FILE"
-            fi
-        done
-    fi
-elif [ -e "$GHOSTTY_OUT" ] || [ -L "$GHOSTTY_OUT" ]; then
-    echo "Up to date: $GHOSTTY_OUT" >&2
-elif mkdir -p "$(dirname "$GHOSTTY_OUT")" && ln -s "$GHOSTTY_TARGET" "$GHOSTTY_OUT"; then
-    echo "$GHOSTTY_TARGET -> $GHOSTTY_OUT"
+if [ ! -L "$GHOSTTY_OUT" ] && mkdir -p "$GHOSTTY_OUT"; then
+    for GHOSTTY_SOURCE in "$GHOSTTY_IN/$GHOSTTY_PLATFORM/config.ghostty" "$GHOSTTY_IN/shared.ghostty" "$GHOSTTY_IN/themes"; do
+        GHOSTTY_DEST="$GHOSTTY_OUT/${GHOSTTY_SOURCE##*/}"
+        if [ -e "$GHOSTTY_DEST" ] || [ -L "$GHOSTTY_DEST" ]; then
+            echo "${UP_TO_DATE_MSG}${GHOSTTY_DEST}"
+        else
+            ln -s "$GHOSTTY_SOURCE" "$GHOSTTY_DEST" && echo "$GHOSTTY_SOURCE -> $GHOSTTY_DEST"
+        fi
+    done
 fi
 
 # symlink palette (on GNOME)

@@ -30,7 +30,6 @@ else
 fi
 
 # Aliases
-alias cl=clear && printf '\e[3J' && stty sane
 alias ls="LC_COLLATE=C ls -lah"
 alias vim=nvim
 alias se="replace -s"
@@ -56,7 +55,7 @@ alias disks="df -h"
 # shut up clangd
 export CLANGD_FLAGS="--clang-tidy=false"
 
-# actually reset things on cl
 cl() {
+    stty sane
     printf '\033[H\033[2J\033[3J'
 }
