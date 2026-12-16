@@ -7,7 +7,7 @@ scrollback-limit = 18446744073709551615
 keybind = super+c=copy_to_clipboard
 keybind = super+v=paste_from_clipboard
 keybind = super+a=select_all
-keybind = ctrl+k=clear_screen
+keybind = super+k=text:\x0c
 
 keybind = super+t=new_tab
 keybind = super+w=close_surface
