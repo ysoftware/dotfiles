@@ -1428,6 +1428,24 @@ vim.api.nvim_create_user_command('JiraOpen', function()
     open_url(url)
 end, {})
 
+-- Open a Bitbucket pull request for the current branch's upstream
+vim.api.nvim_create_user_command('PRCreate', function()
+    local git_root = vim.trim(vim.fn.system({ 'git', 'rev-parse', '--show-toplevel' }))
+    if vim.v.shell_error ~= 0 or not git_root:find('mftravel-mono', 1, true) then
+        vim.notify('PRCreate: Run this from the mftravel-mono Git repository.', vim.log.levels.ERROR)
+        return
+    end
+
+    local upstream = vim.trim(vim.fn.system({ 'git', 'rev-parse', '--abbrev-ref', '@{upstream}' }))
+    local branch = upstream:match('^[^/]+/(.+)$')
+    if vim.v.shell_error ~= 0 or not branch then
+        vim.notify('PRCreate: The current branch has no remote upstream.', vim.log.levels.ERROR)
+        return
+    end
+
+    open_url('https://bitbucket.org/check24/mftravel-mono/pull-requests/new?source=' .. vim.uri_encode(branch))
+end, {})
+
 -- Delete local branch
 vim.api.nvim_create_user_command('GitDelete', function()
     if vim.bo.filetype ~= 'git' then
