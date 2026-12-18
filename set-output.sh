@@ -1,5 +1,5 @@
 #!/bin/bash
-set +xe
+set -e
 
 find_monitor() {
     local display_name=$1
@@ -21,7 +21,7 @@ find_monitor() {
 
 PRIMARY=$(find_monitor 'Dell Inc. 24"') || exit 1
 SECONDARY=$(find_monitor 'Dell Inc. 32"') || exit 1
-TV=$(find_monitor 'Samsung Electric Company 64"') || exit 1
+TV=$(find_monitor 'Samsung Electric Company 64"') || TV=""
 
 switch_audio_output() {
     sleep 1
@@ -38,13 +38,23 @@ set_workspace_desk() {
 }
 
 set_workspace_sofa() {
-    gnome-monitor-config set -LpM "$TV" -m 4096x2160@119.880 -s 2
-    switch_audio_output "hdmi"
+    if [ -n "$TV" ]; then
+        gnome-monitor-config set -LpM "$TV" -m 4096x2160@119.880 -s 2
+        switch_audio_output "hdmi"
+    else
+        echo "Error: Samsung TV is not connected."
+        return 1
+    fi
 }
 
 set_workspace_all() {
-    gnome-monitor-config set -LM "$PRIMARY" -m 1920x1080@60.000 -LpM "$SECONDARY" -m 2560x1440@143.912 -x 1920 -y 0 -LM "$TV" -m 4096x2160@119.880 -x 4480 -y 163 -s 2
-    switch_audio_output "hdmi"
+    if [ -n "$TV" ]; then
+        gnome-monitor-config set -LM "$PRIMARY" -m 1920x1080@60.000 -LpM "$SECONDARY" -m 2560x1440@143.912 -x 1920 -y 0 -LM "$TV" -m 4096x2160@119.880 -x 4480 -y 163 -s 2
+        switch_audio_output "hdmi"
+    else
+        echo "Error: Samsung TV is not connected."
+        return 1
+    fi
 }
 
-$1
+"$1"
