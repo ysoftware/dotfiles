@@ -26,7 +26,6 @@ vim.pack.add({
     'https://github.com/hrsh7th/nvim-cmp',                             -- Completion
     'https://github.com/hrsh7th/cmp-nvim-lsp',                         -- Completion + LSP
     'https://github.com/nvim-lualine/lualine.nvim',                    -- Status line
-    'https://github.com/mg979/vim-visual-multi',                       -- Multi cursor
     'https://github.com/tpope/vim-fugitive',                           -- Git
     'https://github.com/bkad/CamelCaseMotion',                         -- Jump to camel case words
     'https://github.com/airblade/vim-gitgutter',                       -- More Git
@@ -41,6 +40,7 @@ vim.pack.add({
     'https://github.com/nvim-telescope/telescope.nvim',                -- needed for search
     'https://github.com/nvim-telescope/telescope-live-grep-args.nvim', -- additional tool for search
     'https://github.com/nvim-telescope/telescope-fzf-native.nvim',     -- telescope with better sorting
+    'https://github.com/gbprod/cutlass.nvim'
 })
 
 if vim.fn.has('mac') == 1 then
@@ -199,11 +199,8 @@ do -- basic mapping -------------------------------------------------
     vim.keymap.set('v', '>', '>gv')
 
     -- copy paste with system buffer
-    vim.keymap.set('', 'p', '"+p')
-    vim.keymap.set('', 'P', '"+P')
-    vim.keymap.set('', 'y', '"+y')
-    vim.keymap.set('', 'Y', '"+Y')
-    vim.opt.clipboard = ''
+    vim.opt.clipboard = "unnamedplus" -- always use standard system clipboard
+    require("cutlass").setup({ cut_key = 'm' })
 
     -- Move lines
     vim.keymap.set('n', '<S-down>', ':m .+1<CR>==')
@@ -392,7 +389,6 @@ do -- custom commands -----------------------------------------------
         vim.keymap.set('n', '<C-S-down>', ':e ~/Documents/Text/os-todos.txt<CR>')
     end
 
-    vim.keymap.set('n', '<C-l>', ':noh<CR><C-l>', { silent = true })
     vim.keymap.set('n', '<leader>n', ':cn<CR>')
 
     -- Build
@@ -852,7 +848,7 @@ vim.api.nvim_create_autocmd('FileType', {
 })
 
 vim.api.nvim_create_user_command('Mess', "put =execute('messages')", {})
-vim.keymap.set('n', 'Q', vim.lsp.buf.code_action, { silent = true })
+vim.keymap.set('n', '<leader>Q', vim.lsp.buf.code_action, { silent = true })
 
 if vim.g.neovide then -- neovide ------------------------------------
     vim.g.neovide_pixel_geometry = "RGBH"
