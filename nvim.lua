@@ -200,6 +200,7 @@ do -- basic mapping -------------------------------------------------
 
     -- copy paste with system buffer
     vim.opt.clipboard = "unnamedplus" -- always use standard system clipboard
+    vim.keymap.set('n', 'Y', 'yy') -- I am used to copying the whole line like this already
     vim.keymap.set('x', 'p', 'P') -- by default in visual mode paste replaces buffer with what we've deleted, no thanks
     require("cutlass").setup({ cut_key = 'm' })
 
