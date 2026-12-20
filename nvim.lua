@@ -119,9 +119,6 @@ do -- basic settings ------------------------------------------------
     -- Start page
     vim.g.startify_custom_header = {'   neovim'}
 
-    -- Multiline
-    vim.g.VM_mouse_mappings = 1
-
     -- show invisible characters
     vim.opt.listchars = { tab = '»-', trail = '·', nbsp = '␣', extends = '>', precedes = '<' }
     vim.opt.list = true
@@ -174,6 +171,39 @@ do -- tree sitter custom settings -----------------------------------
     apply_markdown_link_highlights()
 
 end -- tree sitter
+
+do -- multiline
+    -- add cursor and jump to next occurrence
+    local pattern
+    local last_pos
+    local function add_cursor(backwards)
+        local mode = vim.fn.mode()
+
+        if mode ~= "n" then
+            local text = table.concat(vim.fn.getregion(vim.fn.getpos("v"), vim.fn.getpos("."), { type = mode }), "\n")
+            if text == "" then return end
+
+            pattern = [[\C\V]] .. vim.fn.escape(text, [[\]]):gsub("\n", [[\n]])
+            vim.api.nvim_feedkeys(vim.keycode("<Esc>"), "nx", false)
+            vim.api.nvim_win_set_cursor(0, vim.api.nvim_buf_get_mark(0, "<"))
+        elseif not vim.deep_equal(vim.api.nvim_win_get_cursor(0), last_pos) then
+            local word = vim.fn.expand("<cword>")
+            if word == "" then return end
+
+            pattern = [[\C\V\<]] .. vim.fn.escape(word, [[\]]) .. [[\>]]
+        end
+
+        vim.cmd("normal! 1Q")
+        vim.fn.search(pattern, backwards and "b" or "")
+        vim.cmd("normal! 1Q")
+        last_pos = vim.api.nvim_win_get_cursor(0)
+    end
+    vim.keymap.set({ "n", "x" }, "<C-n>", function() add_cursor(false) end)
+    vim.keymap.set({ "n", "x" }, "<C-S-n>", function() add_cursor(true) end)
+
+    -- I like escape to cancel multicursor mode
+    vim.keymap.set('n', '<Esc>', '<C-l>', { remap = true })
+end -- multiline
 
 do -- basic mapping -------------------------------------------------
 

@@ -5,11 +5,11 @@ endif
 
 let g:colors_name="yaro"
 
-function! s:setfg(group, color) 
+function! s:setfg(group, color)
     exe "highlight " . a:group . " gui=NONE cterm=NONE term=NONE guibg=NONE guifg=" . a:color
 endfunction
 
-function! s:setbgfg(group, color_bg, color_fg) 
+function! s:setbgfg(group, color_bg, color_fg)
     exe "highlight " . a:group . " gui=NONE cterm=NONE term=NONE guibg= " . a:color_bg . " guifg=" . a:color_fg
 endfunction
 
@@ -155,15 +155,15 @@ call s:setfg("DiagnosticWarn", s:text_yellow)
 call s:setfg("DiagnosticHint", s:text_gray)
 
 " Additional VIM things
-call s:setbgfg("ColorColumn", s:bg_almost_invisible, s:text_normal) 
+call s:setbgfg("ColorColumn", s:bg_almost_invisible, s:text_normal)
 call s:setfg("NonText", s:text_invisible_chars)
-call s:setbgfg("CursorLine", s:bg_select, s:text_normal) 
+call s:setbgfg("CursorLine", s:bg_select, s:text_normal)
 
 " Lualine colors
-call s:setbgfg("StatusLine", s:bg_default, s:text_normal) 
-call s:setbgfg("StatusLineNC", s:bg_default, s:text_normal) 
-call s:setbgfg("LualineActiveTab", s:bg_highlight, s:text_normal) 
-call s:setbgfg("LualineInactiveTab", s:bg_default, s:text_normal) 
+call s:setbgfg("StatusLine", s:bg_default, s:text_normal)
+call s:setbgfg("StatusLineNC", s:bg_default, s:text_normal)
+call s:setbgfg("LualineActiveTab", s:bg_highlight, s:text_normal)
+call s:setbgfg("LualineInactiveTab", s:bg_default, s:text_normal)
 
 execute 'highlight BufferLineActive                    guibg='   . s:bg_select . ' guifg=' . s:text_normal
 execute 'highlight BufferLineActiveModified   gui=bold guibg='   . s:bg_select . ' guifg=' . s:text_normal
