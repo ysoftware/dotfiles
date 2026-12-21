@@ -421,8 +421,6 @@ do -- custom commands -----------------------------------------------
         vim.keymap.set('n', '<C-S-down>', ':e ~/Documents/Text/os-todos.txt<CR>')
     end
 
-    vim.keymap.set('n', '<leader>n', ':cn<CR>')
-
     -- Build
     local function run_build(force)
         if vim.fn.filereadable('Makefile') == 1 or vim.fn.filereadable('makefile') == 1 then
@@ -472,6 +470,10 @@ do -- custom commands -----------------------------------------------
         vim.api.nvim_create_user_command('Set', 'XcodebuildPicker', {})
         vim.api.nvim_create_user_command('Lg', 'XcodebuildOpenLog', {})
     end
+
+    vim.keymap.set('n', '<leader>n', ':cn<CR>')
+    vim.api.nvim_create_user_command('Mess', "put =execute('messages')", {})
+    vim.keymap.set('n', '<leader>Q', vim.lsp.buf.code_action, { silent = true })
 
 end -- custom commands
 
@@ -696,12 +698,20 @@ do -- git commands / mapping -----------------------------------------
     vim.api.nvim_create_autocmd('FileType', { pattern = 'fugitive', callback = function(a) vim.keymap.set('n', 'cC', ':Git commit --no-verify<CR>', { buffer = a.buf }) end })
     vim.api.nvim_create_autocmd('FileType', { pattern = 'fugitive', callback = function(a) vim.keymap.set('n', 'cA', ':Git commit --amend --no-verify<CR>', { buffer = a.buf }) end })
 
-    -- TODO: q can't close the last window if it's just 1 window, this needs to be remade into something more dynamic, in that case we just want to close the buffer
-    -- q to quit some buffers
-    vim.api.nvim_create_autocmd('FileType', { pattern = 'nerdtree', callback = function(a) vim.keymap.set('n', 'q', ':NERDTreeClose<CR>', { buffer = a.buf }) end })
-    vim.api.nvim_create_autocmd('FileType', { pattern = 'fugitive', callback = function(a) vim.keymap.set('n', 'q', '<C-w>c', { buffer = a.buf }) end })
-    vim.api.nvim_create_autocmd('FileType', { pattern = 'fugitiveblame', callback = function(a) vim.keymap.set('n', 'q', '<C-w>c', { buffer = a.buf }) end })
-    vim.api.nvim_create_autocmd('FileType', { pattern = 'git', callback = function(a) vim.keymap.set('n', 'q', '<C-w>c', { buffer = a.buf }) end })
+    vim.api.nvim_create_autocmd('FileType', {
+        pattern = { 'git', 'fugitive', 'fugitiveblame' },
+        callback = function(a)
+            local function close_git_buffer()
+                if vim.fn.winnr('$') == 1 and vim.fn.tabpagenr('$') == 1 then
+                    vim.cmd.bdelete()
+                else
+                    vim.cmd.close()
+                end
+            end
+            vim.keymap.set('n', 'q', close_git_buffer, { buffer = a.buf })
+            vim.keymap.set('n', '<leader>q', close_git_buffer, { buffer = a.buf })
+        end,
+    })
     vim.api.nvim_create_autocmd('FileType', { pattern = 'qf', callback = function(a) vim.keymap.set('n', 'q', '<C-w>c', { buffer = a.buf }) end })
 
     -- highlight fugitive buffers (/.git//0)
@@ -831,56 +841,61 @@ vim.g.bufferline_custom_pattern_indicator = {
     {'*/frontend-client/*/desktop/*', 'BufferLineType4'},
 }
 
--- nerd tree
+do -- nerd tree
+    vim.g.NERDTreeShowHidden = 1
+    vim.g.NERDTreeCustomOpenArgs = { file = { keepopen = '0' } }
+    vim.g.NERDTreeWinSize = 60
+    vim.g.NERDTreeRespectWildIgnore = 1
+    vim.g.NERDTreeNodeDelimiter = vim.fn.nr2char(0xa0) -- https://github.com/preservim/nerdtree/issues/928
+    vim.g.NERDTreeGitStatusIndicatorMapCustom = { Modified = 'm', Staged = 's', Untracked = 't', Renamed = 'r',
+    Unmerged = 'n', Deleted = 'd', Dirty = 'x', Ignored = 'i', Clean = 'c', Unknown = 'u', }
 
-vim.g.NERDTreeShowHidden = 1
-vim.g.NERDTreeCustomOpenArgs = { file = { keepopen = '0' } }
-vim.g.NERDTreeWinSize = 60
-vim.g.NERDTreeRespectWildIgnore = 1
-vim.g.NERDTreeNodeDelimiter = vim.fn.nr2char(0xa0) -- https://github.com/preservim/nerdtree/issues/928
-vim.g.NERDTreeGitStatusIndicatorMapCustom = { Modified = 'm', Staged = 's', Untracked = 't', Renamed = 'r',
-Unmerged = 'n', Deleted = 'd', Dirty = 'x', Ignored = 'i', Clean = 'c', Unknown = 'u', }
+    vim.opt.wildignore:append({ '*.pyc', '*.svn', '*.swp', '*.hg', '*.DS_Store' })
 
-vim.opt.wildignore:append({ '*.pyc', '*.svn', '*.swp', '*.hg', '*.DS_Store' })
+    vim.keymap.set('n', '<C-t>', ':NERDTreeRefreshRoot<CR>:NERDTreeFind<CR>')
+    vim.keymap.set('n', '<leader><C-f>', ':NERDTreeVCS<CR>')
+    vim.keymap.set('n', '<C-f>', ':NERDTreeToggle<CR>')
 
-vim.api.nvim_create_augroup('NerdTreeTabWidth', { clear = true })
-vim.api.nvim_create_autocmd('FileType', {
-    group = 'NerdTreeTabWidth',
-    pattern = 'nerdtree',
-    callback = function()
-        vim.opt_local.tabstop = 1
-        vim.opt_local.shiftwidth = 1
-        vim.opt_local.softtabstop = 1
-        vim.opt_local.expandtab = false
-    end,
-})
+    vim.api.nvim_create_augroup('NerdTreeTabWidth', { clear = true })
+    vim.api.nvim_create_autocmd('FileType', {
+        group = 'NerdTreeTabWidth',
+        pattern = 'nerdtree',
+        callback = function(args)
+            vim.opt_local.tabstop = 1
+            vim.opt_local.shiftwidth = 1
+            vim.opt_local.softtabstop = 1
+            vim.opt_local.expandtab = false
 
-vim.keymap.set('n', '<C-t>', ':NERDTreeRefreshRoot<CR>:NERDTreeFind<CR>')
-vim.keymap.set('n', '<leader><C-f>', ':NERDTreeVCS<CR>')
-vim.keymap.set('n', '<C-f>', ':NERDTreeToggle<CR>')
+            local function close_nerdtree()
+                if vim.fn.winnr('$') == 1 and vim.fn.tabpagenr('$') == 1 then
+                    vim.cmd.bdelete()
+                else
+                    vim.cmd.NERDTreeClose()
+                end
+            end
+            vim.keymap.set('n', 'q', close_nerdtree, { buffer = args.buf })
+            vim.keymap.set('n', '<leader>q', close_nerdtree, { buffer = args.buf })
 
-vim.api.nvim_create_autocmd('FileType', {
-    pattern = 'nerdtree',
-    callback = function(args)
-        vim.keymap.set('n', '<leader>q', '<C-w>c', { buffer = args.buf })
-    end,
-})
+            -- open menu immediately so nothing else interrupts it
+            local menu_map = vim.fn.maparg(vim.g.NERDTreeMapMenu, 'n', false, true)
+            menu_map.nowait = 1
+            vim.fn.mapset(menu_map)
+        end,
+    })
 
-vim.api.nvim_create_autocmd('FileType', {
-    pattern = 'nerdtree',
-    once = true,
-    callback = function()
-        vim.cmd([[
-        function! NERDTreeCopyPath()
-        let @+ = g:NERDTreeFileNode.GetSelected().path.str()
-        call nerdtree#echo('Copied path to clipboard')
-        endfunction
-        ]])
-    end,
-})
-
-vim.api.nvim_create_user_command('Mess', "put =execute('messages')", {})
-vim.keymap.set('n', '<leader>Q', vim.lsp.buf.code_action, { silent = true })
+    vim.api.nvim_create_autocmd('FileType', {
+        pattern = 'nerdtree',
+        once = true,
+        callback = function()
+            vim.cmd([[
+            function! NERDTreeCopyPath()
+            let @+ = g:NERDTreeFileNode.GetSelected().path.str()
+            call nerdtree#echo('Copied path to clipboard')
+            endfunction
+            ]])
+        end,
+    })
+end -- nerdtree
 
 if vim.g.neovide then -- neovide ------------------------------------
     vim.g.neovide_pixel_geometry = "RGBH"
