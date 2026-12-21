@@ -8,11 +8,6 @@ if [[ $OSTYPE == darwin* && $BASH == /bin/bash && ${TERM_PROGRAM:-} == ghostty &
     source "$GHOSTTY_RESOURCES_DIR/shell-integration/bash/ghostty.bash"
 fi
 
-if [[ ${TERM_PROGRAM:-} == ghostty ]]; then
-    # Ghostty sends Ctrl+L at the prompt. Clear scrollback last, then let Readline redraw the input.
-    bind -x '"\C-l":builtin printf "\033[H\033[2J\033[3J"'
-fi
-
 # General bash settings
 export BASH_SILENCE_DEPRECATION_WARNING=1 # Hide "The default interactive shell is now ..." message
 unset POSIXLY_CORRECT # a setting for grep and other tools
